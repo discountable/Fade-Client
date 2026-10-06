@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "headline": "Fade Client 0.2",
+  "summary": "Fade now manages your game content, servers and mods, not just launching it.",
+  "sections": [
+    {
+      "title": "Features",
+      "items": [
+        { "text": "Instances: installed game versions and quick-launch profiles (optionally auto-join a server).", "url": null },
+        { "text": "Content: import .mcworld/.mcpack/.mcaddon/.mctemplate, manage worlds, packs, screenshots and options.txt.", "url": null },
+        { "text": "Servers: saved servers with live MOTD, players and ping; join or add them to Minecraft.", "url": null },
+        { "text": "Explore: CurseForge search and one-tap install, plus a local mod catalog.", "url": null },
+        { "text": "Floating bubble over the game: tap it to switch any module on or off while you play.", "url": null },
+        { "text": "News and changelog feed, crash reporter and a new About section.", "url": null }
+      ]
+    },
+    {
+      "title": "Modules",
+      "items": [
+        { "text": "AutoSprint, FPS, CPS, Zoom, Snaplook, Gyro, Hotbar slot, More buttons, Virtual cursor, Quick drop and Toggle HUD added as modules (they apply in-game once the Fade loader is available).", "url": null }
+      ]
+    }
+  ]
+}
