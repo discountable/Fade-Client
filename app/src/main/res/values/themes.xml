@@ -1,7 +1,0 @@
-<resources>
-    <style name="Theme.Fade" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#0D0E13</item>
-        <item name="android:statusBarColor">#0D0E13</item>
-        <item name="android:navigationBarColor">#0D0E13</item>
-    </style>
-</resources>
