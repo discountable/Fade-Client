@@ -234,7 +234,7 @@ private fun DrawScope.drawSparkle(center: Offset, r: Float, alpha: Float) {
     if (r <= 0.5f) return
     withTransform({
         translate(center.x, center.y)
-        scale(r, Offset.Zero)
+        scale(r, r, Offset.Zero)
     }) {
         drawPath(SparkleUnit, Color.White, alpha = alpha.coerceIn(0f, 1f))
     }
