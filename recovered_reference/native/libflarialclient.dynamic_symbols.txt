@@ -1,0 +1,346 @@
+
+/mnt/data/flarial_full/apk/lib/arm64-v8a/libflarialclient.so:	file format elf64-littleaarch64
+
+DYNAMIC SYMBOL TABLE:
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __cxa_finalize
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __cxa_atexit
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __register_atfork
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __stack_chk_fail
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       memmove
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strlen
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       memcpy
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       getpid
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       kill
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       _Exit
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       memset
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       dlopen
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       dlsym
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       memchr
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       memcmp
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       localeconv
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __strlen_chk
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __errno
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strtoull
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strtoll
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strtod
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __vsnprintf_chk
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       sigemptyset
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       sigaction
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       abort
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       clock_gettime
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       localtime_r
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strftime
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       syscall
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       sscanf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       dladdr
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __open_2
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pread
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       close
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strcmp
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       raise
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       signal
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_create
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_setspecific
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       free
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fopen
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fseek
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fclose
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       malloc
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __memcpy_chk
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       realloc
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       powf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       ftell
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       calloc
+0000000000000000      DF *UND*	0000000000000000              glGetIntegerv
+0000000000000000      DF *UND*	0000000000000000              glActiveTexture
+0000000000000000      DF *UND*	0000000000000000              glGenTextures
+0000000000000000      DF *UND*	0000000000000000              glBindTexture
+0000000000000000      DF *UND*	0000000000000000              glTexParameteri
+0000000000000000      DF *UND*	0000000000000000              glPixelStorei
+0000000000000000      DF *UND*	0000000000000000              glBindBuffer
+0000000000000000      DF *UND*	0000000000000000              glTexImage2D
+0000000000000000      DF *UND*	0000000000000000              eglGetCurrentContext
+0000000000000000      DF *UND*	0000000000000000              eglGetCurrentSurface
+0000000000000000      DF *UND*	0000000000000000              glGetBooleanv
+0000000000000000      DF *UND*	0000000000000000              glColorMask
+0000000000000000      DF *UND*	0000000000000000              glClear
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       dlerror
+0000000000000000      DF *UND*	0000000000000000              glIsProgram
+0000000000000000      DF *UND*	0000000000000000              eglGetCurrentDisplay
+0000000000000000      DF *UND*	0000000000000000              eglQuerySurface
+0000000000000000      DF *UND*	0000000000000000              eglGetError
+0000000000000000      DF *UND*	0000000000000000              eglSwapInterval
+0000000000000000      DF *UND*	0000000000000000              glViewport
+0000000000000000      DF *UND*	0000000000000000              glBindFramebuffer
+0000000000000000      DF *UND*	0000000000000000              glDisable
+0000000000000000      DF *UND*	0000000000000000              glIsEnabled
+0000000000000000      DF *UND*	0000000000000000              glGenFramebuffers
+0000000000000000      DF *UND*	0000000000000000              glFramebufferTexture2D
+0000000000000000      DF *UND*	0000000000000000              glCheckFramebufferStatus
+0000000000000000      DF *UND*	0000000000000000              glUseProgram
+0000000000000000      DF *UND*	0000000000000000              glBindVertexArray
+0000000000000000      DF *UND*	0000000000000000              glCreateProgram
+0000000000000000      DF *UND*	0000000000000000              glAttachShader
+0000000000000000      DF *UND*	0000000000000000              glLinkProgram
+0000000000000000      DF *UND*	0000000000000000              glGetProgramiv
+0000000000000000      DF *UND*	0000000000000000              glGenVertexArrays
+0000000000000000      DF *UND*	0000000000000000              glGenBuffers
+0000000000000000      DF *UND*	0000000000000000              glBufferData
+0000000000000000      DF *UND*	0000000000000000              glEnableVertexAttribArray
+0000000000000000      DF *UND*	0000000000000000              glVertexAttribPointer
+0000000000000000      DF *UND*	0000000000000000              glGetUniformLocation
+0000000000000000      DF *UND*	0000000000000000              glGetProgramInfoLog
+0000000000000000      DF *UND*	0000000000000000              glCopyTexSubImage2D
+0000000000000000      DF *UND*	0000000000000000              glUniform1i
+0000000000000000      DF *UND*	0000000000000000              glUniform2f
+0000000000000000      DF *UND*	0000000000000000              glUniform1f
+0000000000000000      DF *UND*	0000000000000000              glDrawArrays
+0000000000000000      DF *UND*	0000000000000000              glEnable
+0000000000000000      DF *UND*	0000000000000000              glScissor
+0000000000000000      DF *UND*	0000000000000000              glBlendFuncSeparate
+0000000000000000      DF *UND*	0000000000000000              glBlendEquationSeparate
+0000000000000000      DF *UND*	0000000000000000              glDeleteProgram
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fread
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fgetc
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       ungetc
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       feof
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       ferror
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strtol
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strncmp
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       ldexpf
+0000000000000000      DF *UND*	0000000000000000              glCreateShader
+0000000000000000      DF *UND*	0000000000000000              glShaderSource
+0000000000000000      DF *UND*	0000000000000000              glCompileShader
+0000000000000000      DF *UND*	0000000000000000              glGetShaderiv
+0000000000000000      DF *UND*	0000000000000000              glGetShaderInfoLog
+0000000000000000      DF *UND*	0000000000000000              glDeleteShader
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       dl_iterate_phdr
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strstr
+0000000000000000      DF *UND*	0000000000000000              glGetFramebufferAttachmentParameteriv
+0000000000000000      DF *UND*	0000000000000000              glGetError
+0000000000000000      DF *UND*	0000000000000000              eglGetProcAddress
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       dlclose
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fgets
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       gettid
+0000000000000000      DF *UND*	0000000000000000              __android_log_print
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       sysconf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       mprotect
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       wmemchr
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fmodf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       atan2f
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       sinf
+0000000000000000      DF *UND*	0000000000000000              ASensorManager_getInstanceForPackage
+0000000000000000      DF *UND*	0000000000000000              ASensorManager_getDefaultSensor
+0000000000000000      DF *UND*	0000000000000000              ALooper_prepare
+0000000000000000      DF *UND*	0000000000000000              ASensorManager_createEventQueue
+0000000000000000      DF *UND*	0000000000000000              ASensorEventQueue_enableSensor
+0000000000000000      DF *UND*	0000000000000000              ASensor_getMinDelay
+0000000000000000      DF *UND*	0000000000000000              ASensorEventQueue_setEventRate
+0000000000000000      DF *UND*	0000000000000000              ALooper_pollOnce
+0000000000000000      DF *UND*	0000000000000000              ASensorEventQueue_getEvents
+0000000000000000      DF *UND*	0000000000000000              ASensorEventQueue_disableSensor
+0000000000000000      DF *UND*	0000000000000000              ASensorManager_destroyEventQueue
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       expf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       sincosf
+0000000000000000      DF *UND*	0000000000000000              glDeleteTextures
+0000000000000000      DF *UND*	0000000000000000              glBlendEquation
+0000000000000000      DF *UND*	0000000000000000              glBlendFunc
+0000000000000000      DF *UND*	0000000000000000              glDeleteBuffers
+0000000000000000      DF *UND*	0000000000000000              glDeleteVertexArrays
+0000000000000000      DF *UND*	0000000000000000              glDeleteFramebuffers
+0000000000000000      DF *UND*	0000000000000000              glIsTexture
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       printf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       vsnprintf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       asinf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       munmap
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       mmap
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strdup
+0000000000000000      DF *UND*	0000000000000000              glDetachShader
+0000000000000000      DF *UND*	0000000000000000              glTexSubImage2D
+0000000000000000      DF *UND*	0000000000000000              glGetString
+0000000000000000      DF *UND*	0000000000000000              glBufferSubData
+0000000000000000      DF *UND*	0000000000000000              glGetAttribLocation
+0000000000000000      DF *UND*	0000000000000000              glDrawElements
+0000000000000000      DF *UND*	0000000000000000              glUniformMatrix4fv
+0000000000000000      DF *UND*	0000000000000000              glBindSampler
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fwrite
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       qsort
+0000000000000000      DO *UND*	0000000000000000 (LIBC)       stdout
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fork
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       waitpid
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       execvp
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       exit
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       cosf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fflush
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       acosf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __memset_chk
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __strcpy_chk
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __strcat_chk
+0000000000000000      DO *UND*	0000000000000000 (LIBC)       stderr
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fprintf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_mutex_lock
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_cond_wait
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_mutex_unlock
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_cond_broadcast
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       wcslen
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strtof
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       snprintf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strerror_r
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_cond_destroy
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_cond_signal
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_cond_timedwait
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_getspecific
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_mutex_destroy
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_mutex_trylock
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_mutexattr_init
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_mutexattr_settype
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_mutex_init
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_mutexattr_destroy
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_join
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_detach
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       nanosleep
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_key_create
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       open
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       read
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fseeko
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       ftello
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       newlocale
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       uselocale
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       vsscanf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strftime_l
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       mbsrtowcs
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       vasprintf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       freelocale
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       iswlower_l
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       wcsnrtombs
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       wcrtomb
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       mbsnrtowcs
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       mbrtowc
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       mbtowc
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __ctype_get_mb_cur_max
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       mbrlen
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strtoll_l
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strtoull_l
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       strtold_l
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       readdir
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       closedir
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       opendir
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       stat
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       mkdir
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       remove
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       rename
+0000000000000000      DO *UND*	0000000000000000 (LIBC)       __sF
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       vfprintf
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       fputc
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       android_set_abort_message
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       openlog
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       syslog
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       closelog
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       posix_memalign
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __assert2
+0000000000000000  w   DF *UND*	0000000000000000 (LIBC)       __cxa_thread_atexit_impl
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_once
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_key_delete
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       getauxval
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       __system_property_get
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_rwlock_wrlock
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_rwlock_unlock
+0000000000000000      DF *UND*	0000000000000000 (LIBC)       pthread_rwlock_rdlock
+00000000005d0900  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk116__back_ref_icaseIcNS_12regex_traitsIcEEEE
+00000000005cc898  w   DO .data.rel.ro	0000000000000028              _ZTVNSt6__ndk112format_errorE
+00000000001433d9  w   DO .rodata	000000000000001c              _ZTSNSt6__ndk111__end_stateIcEE
+0000000000143657  w   DO .rodata	000000000000003a              _ZTSNSt6__ndk120__match_char_collateIcNS_12regex_traitsIcEEEE
+00000000005d0a20  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk128__begin_marked_subexpressionIcEE
+00000000005d0a68  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk126__end_marked_subexpressionIcEE
+00000000005d0ab0  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk117__owns_two_statesIcEE
+00000000005d4008  w   DO .data.rel.ro	0000000000000038              _ZTVNSt6__ndk120__shared_ptr_emplaceINS_5mutexENS_9allocatorIS1_EEEE
+00000000002e9118 g    DF .text	0000000000000ed0              JNI_OnLoad
+0000000000143493  w   DO .rodata	0000000000000055              _ZTSNSt6__ndk110shared_ptrINS_13__empty_stateIcEEE27__shared_ptr_default_deleteIS2_S2_EE
+0000000000143547  w   DO .rodata	0000000000000025              _ZTSNSt6__ndk120__l_anchor_multilineIcEE
+00000000001436ae  w   DO .rodata	0000000000000036              _ZTSNSt6__ndk116__back_ref_icaseIcNS_12regex_traitsIcEEEE
+00000000005ccab8  w   DO .data.rel.ro	0000000000000028              _ZTVNSt6__ndk117bad_function_callE
+00000000005d06d8  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk120__r_anchor_multilineIcEE
+0000000000143527  w   DO .rodata	0000000000000020              _ZTSNSt6__ndk115__has_one_stateIcEE
+0000000000143771  w   DO .rodata	000000000000002d              _ZTSNSt6__ndk128__begin_marked_subexpressionIcEE
+000000000014379e  w   DO .rodata	000000000000002b              _ZTSNSt6__ndk126__end_marked_subexpressionIcEE
+00000000001437df  w   DO .rodata	0000000000000022              _ZTSNSt6__ndk117__owns_two_statesIcEE
+0000000000143801  w   DO .rodata	0000000000000022              _ZTSNSt6__ndk117__repeat_one_loopIcEE
+00000000005cc658  w   DO .data.rel.ro	0000000000000010              _ZTINSt6__ndk110__function6__baseIFbvEEE
+00000000005cc880  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk112format_errorE
+00000000005cc968  w   DO .data.rel.ro	0000000000000010              _ZTINSt6__ndk110__function6__baseIFvbEEE
+00000000005d4040  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk120__shared_ptr_emplaceINS_5mutexENS_9allocatorIS1_EEEE
+00000000005d0b58  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk111__alternateIcEE
+00000000005d0690  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk120__l_anchor_multilineIcEE
+00000000005d08d0  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk116__back_ref_icaseIcNS_12regex_traitsIcEEEE
+00000000005d0630  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk116__owns_one_stateIcEE
+000000000008d46b  w   DO .rodata	0000000000000025              _ZTSNSt6__ndk110__function6__baseIFbvEEE
+0000000000090924  w   DO .rodata	0000000000000025              _ZTSNSt6__ndk110__function6__baseIFvbEEE
+00000000005d05e8  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk113__empty_stateIcEE
+00000000005d0918  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk118__back_ref_collateIcNS_12regex_traitsIcEEEE
+00000000005d0b10  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk117__repeat_one_loopIcEE
+00000000005d0708  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk120__r_anchor_multilineIcEE
+00000000005d0828  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk118__match_char_icaseIcNS_12regex_traitsIcEEEE
+0000000000526e38 g    DF .text	00000000000004ec              Java_com_flarial_client_Telemetry_FlarialRoleUpdates_nativeOnVipWebSocketMessage
+0000000000091294  w   DO .rodata	000000000000001f              _ZTSNSt6__ndk117bad_function_callE
+00000000005d0888  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk112__match_charIcEE
+00000000005d06c0  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk120__l_anchor_multilineIcEE
+000000000014356c  w   DO .rodata	0000000000000025              _ZTSNSt6__ndk120__r_anchor_multilineIcEE
+00000000001437c9  w   DO .rodata	0000000000000016              _ZTSNSt6__ndk16__loopIcEE
+00000000005d0b88  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk111__alternateIcEE
+00000000005d0598  w   DO .data.rel.ro	0000000000000038              _ZTVNSt6__ndk120__shared_ptr_pointerIPNS_13__empty_stateIcEENS_10shared_ptrIS2_E27__shared_ptr_default_deleteIS2_S2_EENS_9allocatorIS2_EEEE
+00000000005d0618  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk115__has_one_stateIcEE
+00000000005d0ba0  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk121__empty_non_own_stateIcEE
+00000000005d0720  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk115__word_boundaryIcNS_12regex_traitsIcEEEE
+00000000005d09a8  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk120__bracket_expressionIcNS_12regex_traitsIcEEEE
+0000000000143823  w   DO .rodata	000000000000001c              _ZTSNSt6__ndk111__alternateIcEE
+00000000001434e8  w   DO .rodata	000000000000001e              _ZTSNSt6__ndk113__empty_stateIcEE
+00000000005d08b8  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk112__match_charIcEE
+00000000001433f5  w   DO .rodata	0000000000000016              _ZTSNSt6__ndk16__nodeIcEE
+00000000005d0990  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk110__back_refIcEE
+00000000005d0750  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk115__word_boundaryIcNS_12regex_traitsIcEEEE
+0000000000143691  w   DO .rodata	000000000000001d              _ZTSNSt6__ndk112__match_charIcEE
+00000000005d0bd0  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk121__empty_non_own_stateIcEE
+00000000005ccaa0  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk117bad_function_callE
+00000000005d0ae0  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk117__owns_two_statesIcEE
+000000000014371c  w   DO .rodata	000000000000001b              _ZTSNSt6__ndk110__back_refIcEE
+00000000005d0ac8  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk16__loopIcEE
+0000000000143506  w   DO .rodata	0000000000000021              _ZTSNSt6__ndk116__owns_one_stateIcEE
+0000000000143591  w   DO .rodata	0000000000000035              _ZTSNSt6__ndk115__word_boundaryIcNS_12regex_traitsIcEEEE
+000000000014383f  w   DO .rodata	0000000000000026              _ZTSNSt6__ndk121__empty_non_own_stateIcEE
+00000000005cfe90  w   DO .data.rel.ro	0000000000000010              _ZTINSt6__ndk110__function6__baseIFfvEEE
+00000000005cff20  w   DO .data.rel.ro	0000000000000010              _ZTINSt6__ndk110__function6__baseIFvfEEE
+00000000005cffb0  w   DO .data.rel.ro	0000000000000010              _ZTINSt6__ndk110__function6__baseIFvvEEE
+00000000005d0960  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk110__back_refIcEE
+00000000005d0be8  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk111__match_anyIcEE
+00000000005d0648  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk113__empty_stateIcEE
+000000000014361f  w   DO .rodata	0000000000000038              _ZTSNSt6__ndk118__match_char_icaseIcNS_12regex_traitsIcEEEE
+00000000005d0948  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk118__back_ref_collateIcNS_12regex_traitsIcEEEE
+00000000005d0b40  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk117__repeat_one_loopIcEE
+000000000013aace  w   DO .rodata	0000000000000025              _ZTSNSt6__ndk110__function6__baseIFfvEEE
+000000000013ac76  w   DO .rodata	0000000000000025              _ZTSNSt6__ndk110__function6__baseIFvfEEE
+000000000013ae1e  w   DO .rodata	0000000000000025              _ZTSNSt6__ndk110__function6__baseIFvvEEE
+00000000005d0660  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk116__owns_one_stateIcEE
+00000000005d0570  w   DO .data.rel.ro	0000000000000010              _ZTINSt6__ndk16__nodeIcEE
+00000000005d0798  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk111__lookaheadIcNS_12regex_traitsIcEEEE
+00000000005d07e0  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk123__match_any_but_newlineIcEE
+00000000005d0a80  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk16__loopIcEE
+00000000001436e4  w   DO .rodata	0000000000000038              _ZTSNSt6__ndk118__back_ref_collateIcNS_12regex_traitsIcEEEE
+00000000005d0540  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk111__end_stateIcEE
+00000000005d07f8  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk118__match_char_icaseIcNS_12regex_traitsIcEEEE
+00000000005d0840  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk120__match_char_collateIcNS_12regex_traitsIcEEEE
+00000000005d05d0  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk120__shared_ptr_pointerIPNS_13__empty_stateIcEENS_10shared_ptrIS2_E27__shared_ptr_default_deleteIS2_S2_EENS_9allocatorIS2_EEEE
+00000000001435c6  w   DO .rodata	0000000000000031              _ZTSNSt6__ndk111__lookaheadIcNS_12regex_traitsIcEEEE
+00000000001435f7  w   DO .rodata	0000000000000028              _ZTSNSt6__ndk123__match_any_but_newlineIcEE
+00000000005d0c18  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk111__match_anyIcEE
+00000000005d09d8  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk120__bracket_expressionIcNS_12regex_traitsIcEEEE
+000000000008da5c  w   DO .rodata	000000000000001a              _ZTSNSt6__ndk112format_errorE
+00000000005d09f0  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk128__begin_marked_subexpressionIcEE
+00000000005d0a38  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk126__end_marked_subexpressionIcEE
+000000000014340b  w   DO .rodata	0000000000000088              _ZTSNSt6__ndk120__shared_ptr_pointerIPNS_13__empty_stateIcEENS_10shared_ptrIS2_E27__shared_ptr_default_deleteIS2_S2_EENS_9allocatorIS2_EEEE
+0000000000143865  w   DO .rodata	000000000000001c              _ZTSNSt6__ndk111__match_anyIcEE
+000000000017932a  w   DO .rodata	0000000000000041              _ZTSNSt6__ndk120__shared_ptr_emplaceINS_5mutexENS_9allocatorIS1_EEEE
+00000000005d07b0  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk123__match_any_but_newlineIcEE
+00000000005d0768  w   DO .data.rel.ro	0000000000000030              _ZTVNSt6__ndk111__lookaheadIcNS_12regex_traitsIcEEEE
+00000000005d0580  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk111__end_stateIcEE
+00000000005d0870  w   DO .data.rel.ro	0000000000000018              _ZTINSt6__ndk120__match_char_collateIcNS_12regex_traitsIcEEEE
+0000000000143737  w   DO .rodata	000000000000003a              _ZTSNSt6__ndk120__bracket_expressionIcNS_12regex_traitsIcEEEE
