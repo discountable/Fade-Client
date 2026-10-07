@@ -51,9 +51,18 @@ class DiscordRpcModule : Module(
             var last: Presence? = null
             var lastSentAt = 0L
             var tick = 0
+            var lastWhy = ""
+            var wasConnected = false
 
             while (isActive) {
                 b.tick()
+
+                // Make the otherwise silent states visible: errors from Discord, and the moment it connects.
+                val why = b.why
+                if (why.isNotEmpty() && why != lastWhy) { lastWhy = why; toast(app, "Discord RPC: $why") }
+                val nowConnected = b.connected
+                if (nowConnected && !wasConnected) toast(app, "Discord RPC: connected")
+                wasConnected = nowConnected
 
                 // Discovery runs locally every few seconds; Discord updates are throttled to avoid spam.
                 if (GameSession.inGame && tick % 5 == 0) {

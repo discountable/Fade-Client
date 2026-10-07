@@ -28,6 +28,9 @@ class SocialSdkBackend : PresenceBackend {
     private var lastError = ""
     private var pending: Presence? = null
 
+    override val connected: Boolean
+        get() = started && runCatching { DiscordNative.nativeIsReady() }.getOrDefault(false)
+
     override fun attachActivity(activity: Activity?) { this.activity = activity }
 
     override fun start(ctx: Context): Boolean {

@@ -21,6 +21,8 @@ interface PresenceBackend {
     val why: String
     /** The Social SDK needs an Activity (auth flow + Android context) before it can start. */
     fun attachActivity(activity: Activity?) {}
+    /** True once Discord accepted the session and presence can be published. */
+    val connected: Boolean get() = false
     fun tick() {}
     fun update(p: Presence)
     fun clear()
