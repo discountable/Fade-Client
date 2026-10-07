@@ -39,7 +39,7 @@ object RootTweaks {
         val cmd = "sh '${script.absolutePath}' $mode ${ctx.packageName} ${if (kill) 1 else 0} ${if (thermal) 1 else 0}"
         val p = ProcessBuilder("su", "-c", cmd)
             .redirectErrorStream(true)
-            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+            .redirectOutput(File("/dev/null"))  // Redirect.DISCARD needs API 33; minSdk is 26
             .start()
         val done = p.waitFor(timeoutSec, TimeUnit.SECONDS)
         if (!done) p.destroyForcibly()
