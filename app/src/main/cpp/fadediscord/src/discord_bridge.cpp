@@ -196,7 +196,14 @@ Java_com_fade_client_core_discord_DiscordNative_nativeUpdatePresence(
     }
 
     g_client->UpdateRichPresence(std::move(activity), [](discordpp::ClientResult r) {
-        if (!r.Successful()) LOGW("update presence: %s", r.Error().c_str());
+        // Reported to Kotlin through nativeLastError so the app can show it as a toast while debugging.
+        if (r.Successful()) {
+            g_lastError = "presence accepted by Discord";
+            LOGI("update presence: ok");
+        } else {
+            g_lastError = "presence rejected: " + r.Error();
+            LOGW("update presence: %s", r.Error().c_str());
+        }
     });
 }
 
