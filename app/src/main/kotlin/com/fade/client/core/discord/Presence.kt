@@ -1,5 +1,6 @@
 package com.fade.client.core.discord
 
+import android.app.Activity
 import android.content.Context
 import android.util.Log
 
@@ -18,6 +19,8 @@ interface PresenceBackend {
     val name: String
     fun start(ctx: Context): Boolean
     val why: String
+    /** The Social SDK needs an Activity (auth flow + Android context) before it can start. */
+    fun attachActivity(activity: Activity?) {}
     fun tick() {}
     fun update(p: Presence)
     fun clear()

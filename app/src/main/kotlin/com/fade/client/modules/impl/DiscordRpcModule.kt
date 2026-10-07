@@ -41,9 +41,11 @@ class DiscordRpcModule : Module(
     override fun onEnable(ctx: ModuleContext) {
         job?.cancel()
         val app = ctx.context.applicationContext
+        val activity = ctx.activity
         job = scope.launch {
             val b = PresenceBackends.create()
             backend = b
+            b.attachActivity(activity)
             if (!b.start(app)) toast(app, "Discord RPC: ${b.why}")
 
             var last: Presence? = null

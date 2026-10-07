@@ -12,3 +12,9 @@
 -dontwarn org.xmlpull.**
 -dontwarn org.conscrypt.**
 -dontwarn org.spongycastle.**
+# Discord Rich Presence: the backend is created by reflection and talks to libfadediscord.so over JNI.
+-keep class com.fade.client.core.discord.SocialSdkBackend { *; }
+-keep class com.fade.client.core.discord.DiscordNative { *; }
+-keep class com.discord.** { *; }
+-dontwarn com.discord.**
+-dontwarn org.webrtc.**

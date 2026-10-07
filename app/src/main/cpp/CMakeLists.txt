@@ -7,3 +7,5 @@ add_subdirectory(pairipcore)
 add_subdirectory(fadeloader)
 # Game-side native helpers (FPS counter).
 add_subdirectory(fadegame)
+# Discord Social SDK bridge (Rich Presence). Skipped automatically when the SDK is not present.
+add_subdirectory(fadediscord)

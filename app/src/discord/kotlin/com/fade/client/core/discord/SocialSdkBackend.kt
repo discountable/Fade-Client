@@ -1,50 +1,53 @@
 package com.fade.client.core.discord
 
-import android.app.Activity as AndroidActivity
+import android.app.Activity
 import android.content.Context
+import android.content.SharedPreferences
 import android.util.Log
-import com.discord.socialsdk.*
+import com.discord.socialsdk.DiscordSocialSdkInit
 
 /**
  * Rich Presence through Discord's official Social SDK.
  *
- * This file is only compiled when app/libs/discord_partner_sdk.aar exists (see app/build.gradle.kts).
- * !! It was written from memory of the SDK's API and could NOT be compiled or run when it was made. !!
- * Class and method names may differ in the SDK version you download: compare with the "Discord Social SDK"
- * docs (Android / Rich Presence) and adjust. Everything else in Fade (what to show, when) is in
- * DiscordRpcModule and does not depend on this file.
+ * Only compiled when app/libs/discord_partner_sdk.aar exists (see app/build.gradle.kts). The SDK's API is
+ * C++, so the real work lives in src/main/cpp/fadediscord and is reached through [DiscordNative]; this class
+ * only handles the token storage and the polling loop.
  *
- * Flow: the first time, Discord opens (browser or app) so you can approve "Fade Client"; the token is then
- * kept in SharedPreferences and reused.
+ * Flow: the first time, Discord opens (app or browser) so you can approve "Fade Client". The access and refresh
+ * tokens are then kept in SharedPreferences; the refresh token renews the session when it expires.
  */
 class SocialSdkBackend : PresenceBackend {
     override val name = "discord-social-sdk"
     override var why = ""
         private set
 
-    private var client: Client? = null
-    @Volatile private var ready = false
+    private var activity: Activity? = null
+    private var prefs: SharedPreferences? = null
+    private var started = false
+    private var authRequested = false
+    private var lastError = ""
     private var pending: Presence? = null
+
+    override fun attachActivity(activity: Activity?) { this.activity = activity }
 
     override fun start(ctx: Context): Boolean {
         if (DiscordConfig.APP_ID == 0L) { why = "Set DiscordConfig.APP_ID to your Discord application's ID."; return false }
+        val act = activity
+        if (act == null) { why = "Open Fade Client and enable Discord RPC from its screen so Discord can sign you in."; return false }
         return try {
-            val activity = ctx.let { (it as? AndroidActivity) }
-            if (activity != null) DiscordSocialSdkInit.setEngineActivity(activity)
-            val c = Client()
-            c.setApplicationId(DiscordConfig.APP_ID)
-            c.setStatusChangedCallback { status, _, _ ->
-                ready = status == Client.Status.Ready
-                if (ready) pending?.let { push(it) }
+            // The SDK needs an Activity (for its auth flow and Android context) before any native call.
+            DiscordSocialSdkInit.setEngineActivity(act)
+            if (!DiscordNative.nativeInit(DiscordConfig.APP_ID)) { why = "Discord SDK failed to initialise."; return false }
+            val p = ctx.getSharedPreferences("fade_discord", Context.MODE_PRIVATE)
+            prefs = p
+            val refresh = p.getString("refresh", null)
+            val access = p.getString("token", null)
+            when {
+                refresh != null -> DiscordNative.nativeRefresh(refresh)
+                access != null -> DiscordNative.nativeConnectWithToken(access)
+                else -> requestAuth()
             }
-            val prefs = ctx.getSharedPreferences("fade_discord", Context.MODE_PRIVATE)
-            val saved = prefs.getString("token", null)
-            if (saved != null) {
-                c.updateToken(AuthorizationTokenType.Bearer, saved) { c.connect() }
-            } else {
-                authorize(c, prefs)
-            }
-            client = c
+            started = true
             true
         } catch (t: Throwable) {
             Log.w("FadeDiscord", "start failed", t)
@@ -53,45 +56,52 @@ class SocialSdkBackend : PresenceBackend {
         }
     }
 
-    private fun authorize(c: Client, prefs: android.content.SharedPreferences) {
-        val verifier = c.createAuthorizationCodeVerifier()
-        val args = AuthorizationArgs()
-        args.setClientId(DiscordConfig.APP_ID)
-        args.setScopes(Client.getDefaultPresenceScopes())
-        args.setCodeChallenge(verifier.challenge())
-        c.authorize(args) { result, code, redirectUri ->
-            if (!result.successful()) { Log.w("FadeDiscord", "authorize: ${result.error()}"); return@authorize }
-            c.getToken(DiscordConfig.APP_ID, code, verifier.verifier(), redirectUri) { r, access, _, _, _, _ ->
-                if (!r.successful()) return@getToken
-                prefs.edit().putString("token", access).apply()
-                c.updateToken(AuthorizationTokenType.Bearer, access) { c.connect() }
-            }
-        }
+    private fun requestAuth() {
+        authRequested = true
+        DiscordNative.nativeAuthorize()
     }
 
-    override fun tick() { runCatching { Client.runCallbacks() } }
+    override fun tick() {
+        if (!started) return
+        runCatching {
+            DiscordNative.nativeRunCallbacks()
+
+            DiscordNative.nativeTakeTokens()?.let { (access, refresh) ->
+                authRequested = false
+                prefs?.edit()?.putString("token", access)?.putString("refresh", refresh.ifEmpty { null })?.apply()
+            }
+
+            // Saved login is no longer valid (expired/revoked): forget it and ask again, once.
+            if (DiscordNative.nativeNeedsAuth() && !authRequested) {
+                prefs?.edit()?.remove("token")?.remove("refresh")?.apply()
+                requestAuth()
+            }
+
+            val err = DiscordNative.nativeLastError()
+            if (err.isNotEmpty() && err != lastError) { lastError = err; Log.w("FadeDiscord", err); why = err }
+
+            if (DiscordNative.nativeIsReady()) pending?.let { push(it); pending = null }
+        }.onFailure { Log.w("FadeDiscord", "tick failed", it) }
+    }
 
     override fun update(p: Presence) {
-        pending = p
-        if (ready) push(p)
+        if (!started) return
+        if (DiscordNative.nativeIsReady()) push(p) else pending = p
     }
 
     private fun push(p: Presence) {
-        val c = client ?: return
-        val a = Activity()
-        a.setType(ActivityTypes.Playing)
-        a.setDetails(p.details)
-        p.state?.let { a.setState(it) }
-        val assets = ActivityAssets()
-        assets.setLargeImage(p.largeImage)
-        assets.setLargeText(p.largeText)
-        p.smallImage?.let { assets.setSmallImage(it) }
-        p.smallText?.let { assets.setSmallText(it) }
-        a.setAssets(assets)
-        p.startMs?.let { start -> val t = ActivityTimestamps(); t.setStart(start); a.setTimestamps(t) }
-        c.updateRichPresence(a) { r -> if (!r.successful()) Log.w("FadeDiscord", "update: ${r.error()}") }
+        DiscordNative.nativeUpdatePresence(
+            p.details, p.state, p.startMs ?: 0L,
+            p.largeImage, p.largeText, p.smallImage, p.smallText
+        )
     }
 
-    override fun clear() { pending = null; runCatching { client?.clearRichPresence() } }
-    override fun stop() { ready = false; client = null }
+    override fun clear() { pending = null; if (started) runCatching { DiscordNative.nativeClearPresence() } }
+
+    override fun stop() {
+        if (!started) return
+        started = false
+        pending = null
+        runCatching { DiscordNative.nativeShutdown() }
+    }
 }
