@@ -33,6 +33,7 @@ class DiscordRpcModule : Module(
     val showFps = boolean("show_fps", "Show current FPS", default = true)
     val showBoost = boolean("show_boost", "Show FPS Boost status", default = true)
     val showLauncher = boolean("show_launcher", "Show while I am only in the launcher", default = true)
+    val debugInfo = boolean("debug_info", "Show detection debug info (when no world/server is found)", default = true)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var job: Job? = null
@@ -52,6 +53,7 @@ class DiscordRpcModule : Module(
             var lastSentAt = 0L
             var tick = 0
             var lastWhy = ""
+            var lastDebugAt = 0L
             var wasConnected = false
 
             while (isActive) {
@@ -72,6 +74,14 @@ class DiscordRpcModule : Module(
                 if (tick++ % 15 == 0) {
                     val p = build(app)
                     val now = System.currentTimeMillis()
+
+                    // Nothing recognised after the player had time to join: say what the detection sees.
+                    if (debugInfo.value && GameSession.inGame && now - GameSession.startedAt > 40_000L &&
+                        now - lastDebugAt > 120_000L && !GameSession.hasServer() && GameSession.currentWorld(app) == null
+                    ) {
+                        lastDebugAt = now
+                        toast(app, "RPC debug: ${GameSession.debugReport(app)}")
+                    }
                     if (p == null) {
                         if (last != null) {
                             b.clear()

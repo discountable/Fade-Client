@@ -1,6 +1,8 @@
 package com.fade.client.core.discord
 
 import android.content.Context
+import android.os.Environment
+import android.os.Process
 import com.fade.client.core.game.GameLoader
 import com.fade.client.core.minecraft.Edition
 import com.fade.client.core.servers.ServerStore
@@ -123,24 +125,34 @@ object GameSession {
         if (detectedTarget != null && now - lastDetectedAt > 20_000L) detectedTarget = null
     }
 
+    /** Folders that can hold Minecraft's data: Fade's own (where the in-app game lives) and the legacy shared one. */
+    private fun mojangRoots(ctx: Context): List<File> = listOfNotNull(
+        ctx.getExternalFilesDir(null)?.let { File(it, "games/com.mojang") },
+        runCatching { File(Environment.getExternalStorageDirectory(), "games/com.mojang") }.getOrNull()
+    ).filter { it.isDirectory }
+
+    private fun worldActivity(world: File): Long = maxOf(
+        File(world, "level.dat").lastModified(),
+        File(world, "levelname.txt").lastModified(),
+        world.lastModified(),
+        newestIn(File(world, "db"))
+    )
+
     /** Name of a local world that has written data since this game session started. */
     fun currentWorld(ctx: Context): String? {
         if (!inGame || hasServer()) return null
-        val worlds = File(ctx.getExternalFilesDir(null), "games/com.mojang/minecraftWorlds")
-            .listFiles() ?: return null
 
         var best: File? = null
         var bestTime = 0L
-        for (world in worlds) {
-            if (!world.isDirectory) continue
-            val t = maxOf(
-                File(world, "level.dat").lastModified(),
-                File(world, "levelname.txt").lastModified(),
-                newestIn(File(world, "db"))
-            )
-            if (t >= startedAt - 2500L && t > bestTime) {
-                best = world
-                bestTime = t
+        for (root in mojangRoots(ctx)) {
+            val worlds = File(root, "minecraftWorlds").listFiles() ?: continue
+            for (world in worlds) {
+                if (!world.isDirectory) continue
+                val t = worldActivity(world)
+                if (t >= startedAt - 5000L && t > bestTime) {
+                    best = world
+                    bestTime = t
+                }
             }
         }
 
@@ -153,4 +165,53 @@ object GameSession {
 
     private fun newestIn(dir: File): Long =
         dir.listFiles()?.maxOfOrNull { it.lastModified() } ?: 0L
+
+    /**
+     * Writes everything the detection can see to Android/data/<fade>/files/rpc_debug.txt and returns a one-line
+     * summary. Used to find out why a world or server is not recognised. Blocking: call it off the main thread.
+     */
+    fun debugReport(ctx: Context): String {
+        val now = System.currentTimeMillis()
+        fun rel(t: Long) = if (t <= 0L) "never" else "${(t - startedAt) / 1000}s"
+        val sb = StringBuilder()
+        sb.appendLine("inGame=$inGame version=$version edition=$edition startedAgo=${(now - startedAt) / 1000}s")
+        sb.appendLine("fadeServer=$target logServer=$detectedTarget")
+
+        val roots = mojangRoots(ctx)
+        sb.appendLine("roots=${roots.map { it.absolutePath }}")
+        var worldCount = 0
+        var newest = 0L
+        var newestName = "-"
+        for (root in roots) {
+            val worlds = File(root, "minecraftWorlds").listFiles()
+            sb.appendLine("minecraftWorlds in $root: ${worlds?.size ?: "unreadable"}")
+            worlds?.filter { it.isDirectory }?.forEach { w ->
+                worldCount++
+                val t = worldActivity(w)
+                val name = runCatching { File(w, "levelname.txt").readText().trim() }.getOrDefault(w.name)
+                sb.appendLine("  '$name' level.dat=${rel(File(w, "level.dat").lastModified())} " +
+                    "db=${rel(newestIn(File(w, "db")))} dir=${rel(w.lastModified())}  (vs session start)")
+                if (t > newest) { newest = t; newestName = name }
+            }
+            File(root, "logs").listFiles()?.forEach { sb.appendLine("  log file ${it.name} ${it.length()}B ${rel(it.lastModified())}") }
+        }
+
+        // Lines the game printed to logcat about connections/worlds (own process only, no permission needed).
+        val lines = runCatching {
+            val p = ProcessBuilder("logcat", "-d", "-v", "brief", "-t", "4000", "--pid=${Process.myPid()}")
+                .redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().readLines()
+            if (!p.waitFor(3, java.util.concurrent.TimeUnit.SECONDS)) p.destroyForcibly()
+            out
+        }.getOrDefault(emptyList())
+        val interesting = Regex("(?i)connect|join|server|world|level|realm|raknet|address|host")
+        val picked = lines.filter { interesting.containsMatchIn(it) }.takeLast(150)
+        sb.appendLine("--- logcat: ${lines.size} lines, ${picked.size} matching ---")
+        picked.forEach { sb.appendLine(it.take(220)) }
+
+        runCatching { File(ctx.getExternalFilesDir(null), "rpc_debug.txt").writeText(sb.toString()) }
+
+        return "worlds=$worldCount newest='$newestName' ${rel(newest)} after start, roots=${roots.size}, " +
+            "logcat=${picked.size}/${lines.size}"
+    }
 }
