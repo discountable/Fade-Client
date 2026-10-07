@@ -94,6 +94,9 @@ class GameHost(val activity: Activity) {
     fun flag(key: String, def: Boolean): Boolean = prefs.getBoolean(key, def)
     fun setFlag(key: String, value: Boolean) { prefs.edit().putBoolean(key, value).apply() }
 
+    fun int(key: String, def: Int): Int = prefs.getInt(key, def)
+    fun setInt(key: String, value: Int) { prefs.edit().putInt(key, value).apply() }
+
     // ---- Input into the game -----------------------------------------------------------------
 
     private fun key(action: Int, code: Int) {

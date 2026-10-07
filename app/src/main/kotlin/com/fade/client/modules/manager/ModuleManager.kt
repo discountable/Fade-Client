@@ -59,12 +59,12 @@ object ModuleManager {
         ctx = null
     }
 
-    fun setEnabled(module: Module, value: Boolean) {
+    fun setEnabled(module: Module, value: Boolean, toast: Boolean = true) {
         if (module.enabled == value) return
         module.enabled = value
         storage?.setEnabled(module.id, value)
 
-        val activeContext = ctx?.context ?: appContext
+        val activeContext = if (toast) (ctx?.context ?: appContext) else null
         activeContext?.let { c ->
             val status = if (value) "activado" else "desactivado"
             Toast.makeText(c, "${module.name} $status", Toast.LENGTH_SHORT).show()
