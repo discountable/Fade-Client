@@ -3,6 +3,8 @@ package com.fade.client.modules.api
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import android.view.MotionEvent
+import com.fade.client.core.game.GameHost
 import com.fade.client.core.minecraft.Edition
 
 /**
@@ -33,4 +35,8 @@ abstract class Module(
     override fun onEnable(ctx: ModuleContext) {}
     override fun onDisable(ctx: ModuleContext) {}
     override fun onGameLaunch(ctx: ModuleContext, edition: Edition) {}
+    override fun onGameStart(host: GameHost) {}
+    override fun onGameStop(host: GameHost) {}
+    override fun onGameTick(host: GameHost) {}
+    override fun onGameTouch(host: GameHost, event: MotionEvent) {}
 }

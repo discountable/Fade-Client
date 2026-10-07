@@ -86,7 +86,7 @@ private fun ModuleCard(m: Module) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(m.name, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
-                    if (m.requiresLoader) { Spacer(Modifier.width(8.dp)); Tag("Needs loader") }
+                    if (m.requiresLoader) { Spacer(Modifier.width(8.dp)); Tag("Not available yet") }
                 }
                 Text(m.description, color = FadeDim, fontSize = 12.sp)
             }

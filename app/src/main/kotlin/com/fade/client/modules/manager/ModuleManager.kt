@@ -3,7 +3,9 @@ package com.fade.client.modules.manager
 import android.app.Activity
 import android.content.Context
 import android.util.Log
+import android.view.MotionEvent
 import android.widget.Toast
+import com.fade.client.core.game.GameHost
 import com.fade.client.core.minecraft.Edition
 import com.fade.client.modules.ModuleRegistry
 import com.fade.client.modules.api.Module
@@ -22,13 +24,11 @@ object ModuleManager {
     private var restored = false
     private var activityAttached = false
     private var serviceAttached = false
+    private var gameAttached = false
 
-    init {
-        runCatching { System.loadLibrary("pairipcore") }
-    }
-
-    @JvmStatic
-    private external fun nativeSetModuleEnabled(moduleId: String, enabled: Boolean)
+    // In-game state. The game runs in this same process, so this is shared with the launcher UI.
+    @Volatile private var game: GameHost? = null
+    private val runningInGame = java.util.concurrent.CopyOnWriteArraySet<String>()
 
     /** Call from MainActivity.onCreate. */
     fun attach(activity: Activity) { activityAttached = true; begin(activity) }
@@ -49,16 +49,11 @@ object ModuleManager {
         ctx = c
         if (storage == null) storage = ModuleStorage(source.applicationContext)
         if (!restored) { restore(); restored = true }
-        modules.filter { it.enabled }.forEach { m ->
-            safely(m) {
-                m.onEnable(c)
-                runCatching { nativeSetModuleEnabled(m.id, true) }
-            }
-        }
+        modules.filter { it.enabled }.forEach { m -> safely(m) { m.onEnable(c) } }
     }
 
     private fun endIfIdle() {
-        if (activityAttached || serviceAttached) return
+        if (activityAttached || serviceAttached || gameAttached) return
         val c = ctx ?: return
         modules.filter { it.enabled }.forEach { m -> safely(m) { m.onDisable(c) } }
         ctx = null
@@ -76,7 +71,47 @@ object ModuleManager {
         }
 
         ctx?.let { c -> safely(module) { if (value) module.onEnable(c) else module.onDisable(c) } }
-        runCatching { nativeSetModuleEnabled(module.id, value) }
+
+        // Switched on/off from the in-game menu (or the launcher while the game is open).
+        game?.let { h -> if (value) startInGame(module, h) else stopInGame(module, h) }
+    }
+
+    // ---- In-game (called by FadeMinecraftActivity) -------------------------------------------
+
+    /** The game window is on screen: start every enabled module. */
+    fun gameStarted(host: GameHost) {
+        gameAttached = true
+        begin(host.activity)
+        game = host
+        modules.filter { it.enabled }.forEach { startInGame(it, host) }
+    }
+
+    fun gameStopped() {
+        val h = game
+        game = null
+        if (h != null) modules.filter { it.id in runningInGame }.forEach { stopInGame(it, h) }
+        gameAttached = false
+        endIfIdle()
+    }
+
+    /** Game thread. */
+    fun gameTick() {
+        val h = game ?: return
+        for (m in modules) if (m.enabled && m.id in runningInGame) safely(m) { m.onGameTick(h) }
+    }
+
+    /** Main thread, before the game sees the touch. */
+    fun gameTouch(event: MotionEvent) {
+        val h = game ?: return
+        for (m in modules) if (m.enabled && m.id in runningInGame) safely(m) { m.onGameTouch(h, event) }
+    }
+
+    private fun startInGame(m: Module, h: GameHost) {
+        if (runningInGame.add(m.id)) safely(m) { m.onGameStart(h) }
+    }
+
+    private fun stopInGame(m: Module, h: GameHost) {
+        if (runningInGame.remove(m.id)) safely(m) { m.onGameStop(h) }
     }
 
     fun dispatchGameLaunch(edition: Edition) {

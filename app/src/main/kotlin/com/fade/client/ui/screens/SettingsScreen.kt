@@ -98,9 +98,9 @@ fun SettingsScreen(vm: SessionViewModel) {
             OutlinedButton(onClick = { vm.logout() }) { Text("Sign out") }
         }
 
-        SectionLabel("Floating bubble", Modifier.padding(top = 8.dp))
+        SectionLabel("In-game menu button", Modifier.padding(top = 8.dp))
         Text(
-            "A bubble over the game to turn modules on and off while you play.",
+            "A small F button inside the game to turn modules on and off while you play.",
             color = FadeDim, fontSize = 13.sp
         )
         Row(verticalAlignment = Alignment.CenterVertically) {

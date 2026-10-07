@@ -1,1 +1,14 @@
-# Default rules from proguard-android-optimize.txt plus the libraries' consumer rules are enough for now.
+# Minecraft's native code finds these classes and methods by name (JNI): never rename or remove them.
+-keep class com.mojang.** { *; }
+-keep class com.microsoft.** { *; }
+-keep class com.xbox.** { *; }
+-keep class org.fmod.** { *; }
+-keep class com.google.androidgamesdk.** { *; }
+-keep class com.fade.client.core.game.** { *; }
+-keepclasseswithmembernames class * { native <methods>; }
+-dontwarn org.apache.http.**
+-dontwarn org.simpleframework.**
+-dontwarn javax.xml.stream.**
+-dontwarn org.xmlpull.**
+-dontwarn org.conscrypt.**
+-dontwarn org.spongycastle.**

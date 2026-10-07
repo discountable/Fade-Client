@@ -1,13 +1,13 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "com.fade.client"
-    compileSdk = 34
+    compileSdk = 35
     defaultConfig {
         applicationId = "com.fade.client"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0-enhanced"
+        versionCode = 4
+        versionName = "0.4.0-loader"
         externalNativeBuild {
             cmake {
                 cppFlags("-std=c++20")
@@ -26,17 +26,37 @@ android {
             // Optimised, non-debuggable build: Compose animations run far smoother than in debug.
             // Signed with the debug key so it can be installed without creating a keystore.
             isMinifyEnabled = true
-            isShrinkResources = true
+            // Minecraft's native code looks resources up by name, so they must not be stripped.
+            isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("debug")
         }
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        prefab = true   // ShadowHook is consumed from C++ (FPS counter hook)
+    }
+    packaging {
+        // Minecraft's libraries are extracted from the installed APK and loaded by path, and the
+        // loader looks libfadeloader.so up through the class loader, so ship the .so files extracted.
+        jniLibs { useLegacyPackaging = true }
+        resources {
+            excludes += listOf(
+                "META-INF/AL2.0", "META-INF/LGPL2.1", "META-INF/DEPENDENCIES", "META-INF/LICENSE",
+                "META-INF/LICENSE.txt", "META-INF/license.txt", "META-INF/NOTICE", "META-INF/NOTICE.txt",
+                "META-INF/notice.txt", "META-INF/ASL2.0", "META-INF/INDEX.LIST"
+            )
+        }
+    }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    // Java half of Minecraft (MainActivity, FMOD, Xbox/HTTP glue). FadeMinecraftActivity extends it.
+    implementation(project(":minecraft"))
+    // Hooks the game's eglSwapBuffers to count real frames for the FPS module.
+    implementation("com.bytedance.android:shadowhook:2.0.0")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-compose:1.9.0")
     implementation(platform("androidx.compose:compose-bom:2024.06.00"))

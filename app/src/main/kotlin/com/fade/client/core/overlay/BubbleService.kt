@@ -258,7 +258,7 @@ class BubbleService : Service() {
         }
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         texts.addView(label(m.name, 14f, white, bold = true))
-        texts.addView(label(if (m.requiresLoader) "Applies in-game with the loader" else m.description, 11f, dim))
+        texts.addView(label(if (m.requiresLoader) "Not available yet" else m.description, 11f, dim))
         row.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
 
         val sw = Switch(this).apply {
