@@ -6,6 +6,7 @@ import android.view.MotionEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.fade.client.core.boost.FpsReadout
 import com.fade.client.core.game.DragButton
 import com.fade.client.core.game.GameHost
 import com.fade.client.core.game.GameNative
@@ -95,7 +96,7 @@ class FpsModule : GameModule("fps", "FPS Display", "Shows your frame rate on scr
             val now = SystemClock.uptimeMillis()
             val frames = GameNative.frameCount()
             val dt = now - lastTime
-            if (hooked && dt > 0) label?.text = "FPS: ${((frames - lastFrames) * 1000f / dt).roundToInt()}"
+            if (hooked && dt > 0) label?.text = "FPS: ${FpsReadout.shown(((frames - lastFrames) * 1000f / dt).roundToInt())}"
             lastFrames = frames
             lastTime = now
             label?.moveTo(position.value)

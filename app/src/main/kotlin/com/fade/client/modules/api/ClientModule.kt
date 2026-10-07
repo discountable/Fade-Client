@@ -28,6 +28,12 @@ interface ClientModule {
     /** Minecraft is being started from the Launch game button. */
     fun onGameLaunch(ctx: ModuleContext, edition: Edition)
 
+    /**
+     * Last step before the game window opens. Runs on a BACKGROUND thread and may block (edit files,
+     * run commands): the game reads options.txt and its packs at start-up, so this is the moment to change them.
+     */
+    fun onGamePrepare(ctx: ModuleContext, edition: Edition) {}
+
     // ---- In-game hooks: Minecraft runs inside Fade, these are called while it is on screen. ----
 
     /** The game window is up (or the module was switched on while playing). Main thread. */

@@ -81,6 +81,7 @@ object ModuleManager {
     /** The game window is on screen: start every enabled module. */
     fun gameStarted(host: GameHost) {
         gameAttached = true
+        com.fade.client.core.discord.GameSession.windowOpened()
         begin(host.activity)
         game = host
         modules.filter { it.enabled }.forEach { startInGame(it, host) }
@@ -91,6 +92,7 @@ object ModuleManager {
         game = null
         if (h != null) modules.filter { it.id in runningInGame }.forEach { stopInGame(it, h) }
         gameAttached = false
+        com.fade.client.core.discord.GameSession.windowClosed()
         endIfIdle()
     }
 
@@ -117,6 +119,12 @@ object ModuleManager {
     fun dispatchGameLaunch(edition: Edition) {
         val c = ctx ?: return
         modules.filter { it.enabled }.forEach { m -> safely(m) { m.onGameLaunch(c, edition) } }
+    }
+
+    /** Background thread, just before the game window opens (see [ClientModule.onGamePrepare]). */
+    fun prepareGameLaunch(edition: Edition) {
+        val c = ctx ?: appContext?.let { ModuleContext(it) } ?: return
+        modules.filter { it.enabled }.forEach { m -> safely(m) { m.onGamePrepare(c, edition) } }
     }
 
     /** Applies a Fade profile produced by FadeBackupManager. Unknown modules/settings are ignored. */

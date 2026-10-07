@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.widget.Toast
+import com.fade.client.core.discord.GameSession
 import com.fade.client.core.game.FadeMinecraftActivity
 import com.fade.client.core.game.GameLoader
 import com.fade.client.modules.manager.ModuleManager
@@ -25,24 +26,26 @@ object MinecraftLauncher {
         PackageUtils.versionNameOf(ctx, edition.pkg)
 
     /** Opens Minecraft; if it isn't installed, opens its store page. */
-    fun launch(ctx: Context, edition: Edition) = start(ctx, edition, null)
+    fun launch(ctx: Context, edition: Edition) = start(ctx, edition, null, null, 0)
 
     /** Opens Minecraft and joins [host]:[port]. */
     fun launchAndJoin(ctx: Context, edition: Edition, host: String, port: Int) =
-        start(ctx, edition, "minecraft://connect/?serverUrl=${Uri.encode(host)}&serverPort=$port")
+        start(ctx, edition, "minecraft://connect/?serverUrl=${Uri.encode(host)}&serverPort=$port", host, port)
 
-    private fun start(ctx: Context, edition: Edition, deepLink: String?) {
+    private fun start(ctx: Context, edition: Edition, deepLink: String?, host: String?, port: Int) {
         if (PackageUtils.versionNameOf(ctx, edition.pkg) == null) {
             StoreUtils.openStorePage(ctx, edition.pkg)
             return
         }
         val app = ctx.applicationContext
+        GameSession.launching(edition, host, port)      // lets Discord RPC know what is being started
         Toast.makeText(app, "Loading Minecraft…", Toast.LENGTH_SHORT).show()
         // Extracting the game's libraries can take a few seconds the first time.
         Thread {
             try {
                 val game = GameLoader.prepare(app, edition.pkg)
                 GameLoader.loadNative(game)
+                ModuleManager.prepareGameLaunch(edition)     // modules that must edit files before the game starts
                 main.post {
                     ModuleManager.dispatchGameLaunch(edition)
                     val intent = Intent(app, FadeMinecraftActivity::class.java)

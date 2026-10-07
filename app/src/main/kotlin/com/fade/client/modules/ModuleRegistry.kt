@@ -7,9 +7,11 @@ import com.fade.client.modules.impl.*
 object ModuleRegistry {
     val ping = PingModule()
     val cps = CpsModule()
+    val fpsBoost = FpsBoostModule()
+    val discordRpc = DiscordRpcModule()
 
     val all: List<Module> = listOf(
-        ping, cps,
+        fpsBoost, discordRpc, ping, cps,
         AutoSprintModule(), FpsModule(), ZoomModule(), SnaplookModule(), GyroModule(),
         HotbarSlotModule(), MoreButtonsModule(), VirtualCursorModule(), QuickDropModule(), ToggleHudModule()
     )

@@ -1,8 +1,14 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+
+// Discord Rich Presence backend: only built when you drop the Social SDK in app/libs (see DISCORD_RPC.md).
+val discordSdk = file("libs/discord_partner_sdk.aar")
+
 android {
     namespace = "com.fade.client"
     compileSdk = 35
     defaultConfig {
+        // Must match the Application ID from Discord Developer Portal.
+        manifestPlaceholders["DISCORD_APP_ID"] = "0"
         applicationId = "com.fade.client"
         minSdk = 26
         targetSdk = 34
@@ -32,6 +38,9 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+    sourceSets {
+        if (discordSdk.exists()) getByName("main").java.srcDir("src/discord/kotlin")
+    }
     buildFeatures {
         compose = true
         prefab = true   // ShadowHook is consumed from C++ (FPS counter hook)
@@ -53,11 +62,14 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    if (discordSdk.exists()) implementation(files(discordSdk))
     // Java half of Minecraft (MainActivity, FMOD, Xbox/HTTP glue). FadeMinecraftActivity extends it.
     implementation(project(":minecraft"))
     // Hooks the game's eglSwapBuffers to count real frames for the FPS module.
     implementation("com.bytedance.android:shadowhook:2.0.0")
     implementation("androidx.core:core-ktx:1.13.1")
+    // Required by Discord Social SDK's Android authorization flow.
+    implementation("androidx.browser:browser:1.8.0")
     implementation("androidx.activity:activity-compose:1.9.0")
     implementation(platform("androidx.compose:compose-bom:2024.06.00"))
     implementation("androidx.compose.ui:ui")

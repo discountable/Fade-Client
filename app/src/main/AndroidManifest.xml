@@ -36,6 +36,17 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <!-- Discord Social SDK Android authorization callback. Replace DISCORD_APP_ID in Gradle. -->
+        <activity
+            android:name="com.discord.socialsdk.AuthenticationActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="discord-${DISCORD_APP_ID}" />
+            </intent-filter>
+        </activity>
         <!-- Minecraft running inside Fade. "fadeloader" is the library GameActivity loads (see cpp/fadeloader). -->
         <activity
             android:name=".core.game.FadeMinecraftActivity"
