@@ -34,6 +34,7 @@ dependencies {
 
     // Room: the *_Impl classes are already generated and checked in, so no annotation processor is needed.
     implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.lifecycle:lifecycle-process:2.8.7")
     implementation("androidx.sqlite:sqlite-framework:2.4.0")
     implementation("androidx.annotation:annotation:1.9.1")
     implementation("androidx.browser:browser:1.8.0")
