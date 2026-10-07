@@ -5,7 +5,7 @@ Fade's process, the game in another one, so only the CPS overlay (which watches 
 
 **What changed (same idea as Xelo):**
 - `:minecraft` module (copied from Xelo): the Java half of Minecraft (`com.mojang.minecraftpe.MainActivity`, FMOD, Xbox glue).
-  `minecraft-msftauth` is **not** needed (nothing in Xelo's app uses it).
+  `minecraft-msftauth` is **not** needed (nothing in Xelo's app uses it)
 - `core/game/GameLoader.kt`: extracts the game's `.so` files from the *installed* Minecraft APKs and loads them in Fade's process.
 - `core/game/FadeMinecraftActivity.kt`: Mojang's `MainActivity` hosted by Fade; hands touches/ticks to the modules.
 - `cpp/fadeloader`: tiny lib GameActivity loads; forwards `GameActivity_onCreate` to `libminecraftpe.so`.
