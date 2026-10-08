@@ -80,7 +80,7 @@ class DiscordRpcModule : Module(
                         now - lastDebugAt > 120_000L && !GameSession.hasServer() && GameSession.currentWorld(app) == null
                     ) {
                         lastDebugAt = now
-                        toast(app, "RPC debug: ${GameSession.debugReport(app)}")
+                        toast(app, "RPC debug: ${GameSession.debugReport(app)} (details: Android/data/com.fade.client/files/rpc_debug.txt)")
                     }
                     if (p == null) {
                         if (last != null) {

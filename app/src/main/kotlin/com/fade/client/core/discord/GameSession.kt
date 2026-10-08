@@ -131,6 +131,44 @@ object GameSession {
         runCatching { File(Environment.getExternalStorageDirectory(), "games/com.mojang") }.getOrNull()
     ).filter { it.isDirectory }
 
+    /** Everything we are allowed to read where a world could be saved. */
+    private fun scanRoots(ctx: Context): List<File> =
+        (mojangRoots(ctx) + listOfNotNull(ctx.getExternalFilesDir(null), ctx.filesDir))
+            .distinctBy { it.absolutePath }
+            .filter { it.isDirectory }
+
+    private val skipDirs = setOf("db", "logs", "cache", "behavior_packs", "resource_packs", "skin_packs")
+
+    @Volatile private var worldCache: Pair<Long, List<File>> = 0L to emptyList()
+
+    /**
+     * Every folder that looks like a world (it holds levelname.txt or level.dat), wherever this Minecraft
+     * version keeps them: the search goes a few levels deep instead of trusting one fixed path.
+     */
+    private fun findWorlds(ctx: Context, useCache: Boolean = true): List<File> {
+        val now = System.currentTimeMillis()
+        if (useCache && now - worldCache.first < 20_000L) return worldCache.second
+        val out = ArrayList<File>()
+        val seen = HashSet<String>()
+        var visited = 0
+        for (root in scanRoots(ctx)) {
+            val queue = ArrayDeque<Pair<File, Int>>()
+            queue.add(root to 0)
+            while (queue.isNotEmpty() && visited < 3000) {
+                val (dir, depth) = queue.removeFirst()
+                visited++
+                if (!seen.add(dir.absolutePath)) continue
+                if (File(dir, "levelname.txt").exists() || File(dir, "level.dat").exists()) { out.add(dir); continue }
+                if (depth >= 6) continue
+                dir.listFiles()?.forEach { c ->
+                    if (c.isDirectory && c.name !in skipDirs) queue.add(c to depth + 1)
+                }
+            }
+        }
+        worldCache = now to out
+        return out
+    }
+
     private fun worldActivity(world: File): Long = maxOf(
         File(world, "level.dat").lastModified(),
         File(world, "levelname.txt").lastModified(),
@@ -138,33 +176,36 @@ object GameSession {
         newestIn(File(world, "db"))
     )
 
+    private fun worldName(dir: File): String =
+        runCatching { File(dir, "levelname.txt").readText().trim() }.getOrNull()?.takeIf { it.isNotEmpty() } ?: dir.name
+
     /** Name of a local world that has written data since this game session started. */
     fun currentWorld(ctx: Context): String? {
         if (!inGame || hasServer()) return null
 
         var best: File? = null
         var bestTime = 0L
-        for (root in mojangRoots(ctx)) {
-            val worlds = File(root, "minecraftWorlds").listFiles() ?: continue
-            for (world in worlds) {
-                if (!world.isDirectory) continue
-                val t = worldActivity(world)
-                if (t >= startedAt - 5000L && t > bestTime) {
-                    best = world
-                    bestTime = t
-                }
+        for (world in findWorlds(ctx)) {
+            val t = worldActivity(world)
+            if (t >= startedAt - 5000L && t > bestTime) {
+                best = world
+                bestTime = t
             }
         }
-
-        val dir = best ?: return null
-        return runCatching { File(dir, "levelname.txt").readText().trim() }
-            .getOrNull()
-            ?.takeIf { it.isNotEmpty() }
-            ?: dir.name
+        return best?.let(::worldName)
     }
 
     private fun newestIn(dir: File): Long =
         dir.listFiles()?.maxOfOrNull { it.lastModified() } ?: 0L
+
+    private fun tree(dir: File, depth: Int, indent: String, sb: StringBuilder, budget: IntArray) {
+        if (depth > 3) return
+        dir.listFiles()?.sortedBy { it.name }?.forEach { f ->
+            if (budget[0]-- <= 0) return
+            sb.appendLine("$indent${f.name}${if (f.isDirectory) "/" else " (${f.length()}B)"}")
+            if (f.isDirectory) tree(f, depth + 1, "$indent  ", sb, budget)
+        }
+    }
 
     /**
      * Writes everything the detection can see to Android/data/<fade>/files/rpc_debug.txt and returns a one-line
@@ -177,23 +218,24 @@ object GameSession {
         sb.appendLine("inGame=$inGame version=$version edition=$edition startedAgo=${(now - startedAt) / 1000}s")
         sb.appendLine("fadeServer=$target logServer=$detectedTarget")
 
-        val roots = mojangRoots(ctx)
+        val roots = scanRoots(ctx)
         sb.appendLine("roots=${roots.map { it.absolutePath }}")
-        var worldCount = 0
+        val worlds = findWorlds(ctx, useCache = false)
         var newest = 0L
         var newestName = "-"
-        for (root in roots) {
-            val worlds = File(root, "minecraftWorlds").listFiles()
-            sb.appendLine("minecraftWorlds in $root: ${worlds?.size ?: "unreadable"}")
-            worlds?.filter { it.isDirectory }?.forEach { w ->
-                worldCount++
-                val t = worldActivity(w)
-                val name = runCatching { File(w, "levelname.txt").readText().trim() }.getOrDefault(w.name)
-                sb.appendLine("  '$name' level.dat=${rel(File(w, "level.dat").lastModified())} " +
-                    "db=${rel(newestIn(File(w, "db")))} dir=${rel(w.lastModified())}  (vs session start)")
-                if (t > newest) { newest = t; newestName = name }
-            }
-            File(root, "logs").listFiles()?.forEach { sb.appendLine("  log file ${it.name} ${it.length()}B ${rel(it.lastModified())}") }
+        worlds.forEach { w ->
+            val t = worldActivity(w)
+            val name = worldName(w)
+            sb.appendLine("world '$name' at ${w.absolutePath}: level.dat=${rel(File(w, "level.dat").lastModified())} " +
+                "db=${rel(newestIn(File(w, "db")))} dir=${rel(w.lastModified())}  (vs session start)")
+            if (t > newest) { newest = t; newestName = name }
+        }
+        if (worlds.isEmpty()) sb.appendLine("no world folder found under the roots")
+
+        // Folder layout (3 levels) so we can see where this Minecraft version really saves things.
+        roots.forEach { r ->
+            sb.appendLine("--- tree of ${r.absolutePath} ---")
+            tree(r, 1, "  ", sb, intArrayOf(150))
         }
 
         // Lines the game printed to logcat about connections/worlds (own process only, no permission needed).
@@ -211,7 +253,7 @@ object GameSession {
 
         runCatching { File(ctx.getExternalFilesDir(null), "rpc_debug.txt").writeText(sb.toString()) }
 
-        return "worlds=$worldCount newest='$newestName' ${rel(newest)} after start, roots=${roots.size}, " +
+        return "worlds=${worlds.size} newest='$newestName' ${rel(newest)} after start, roots=${roots.size}, " +
             "logcat=${picked.size}/${lines.size}"
     }
 }
