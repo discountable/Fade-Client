@@ -47,6 +47,8 @@ class FadeMinecraftActivity : MojangMainActivity() {
         if (host == null) {
             AppSettings.init(applicationContext)   // no-op when the launcher already did it
             host = GameHost(this).also { ModuleManager.gameStarted(it) }
+            // The game is up: remember that this Minecraft version works with Fade.
+            install?.let { GameCompat.markWorking(applicationContext, it.packageName, it.versionName) }
         }
     }
 

@@ -1,0 +1,15 @@
+# Gradle / Android Studio build output
+.gradle/
+build/
+*/build/
+.cxx/
+*/.cxx/
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Minecraft APKs and reports from tools/mc_update_check.py (Mojang's files, never commit them)
+apks/
+*.apk
+update-report.md
