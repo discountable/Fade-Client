@@ -31,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fade.client.R
-import com.fade.client.ui.theme.FadeAccent
+import com.fade.client.ui.theme.FadeBrand
 import com.fade.client.ui.theme.FadeBg
 import com.fade.client.ui.theme.FadeDim
 import com.fade.client.ui.theme.FadeHeroTop
@@ -143,7 +143,7 @@ fun SplashScreen(onFinished: () -> Unit) {
                     // Created once (not every frame).
                     val c = Offset(size.width / 2f, size.height / 2f)
                     val glowR = size.maxDimension * 0.9f
-                    val glow = Brush.radialGradient(listOf(FadeAccent.copy(alpha = 0.25f), Color.Transparent), c, glowR)
+                    val glow = Brush.radialGradient(listOf(FadeBrand.copy(alpha = 0.22f), Color.Transparent), c, glowR)
                     val rad = 70.dp.toPx()
                     val stroke = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
                     val arcTopLeft = Offset(c.x - rad, c.y - rad)

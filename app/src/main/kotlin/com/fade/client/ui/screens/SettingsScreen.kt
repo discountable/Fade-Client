@@ -3,41 +3,31 @@ package com.fade.client.ui.screens
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.fade.client.core.backup.FadeBackupManager
-import com.fade.client.core.diagnostics.ClientHealthMonitor
-import com.fade.client.core.network.NetworkStatus
 import com.fade.client.core.content.ContentAccess
+import com.fade.client.core.diagnostics.ClientHealthMonitor
 import com.fade.client.core.minecraft.Edition
-import com.fade.client.core.overlay.BubbleService
 import com.fade.client.core.minecraft.MinecraftLauncher
+import com.fade.client.core.network.NetworkStatus
+import com.fade.client.core.overlay.BubbleService
 import com.fade.client.data.AppSettings
 import com.fade.client.ui.SessionViewModel
 import com.fade.client.ui.components.*
-import com.fade.client.ui.theme.FadeAccent
-import com.fade.client.ui.theme.FadeDim
-import com.fade.client.ui.theme.FadeBg
-import com.fade.client.ui.theme.FadePanel
+import com.fade.client.ui.theme.*
 import com.fade.client.utils.CrashReporter
 import com.fade.client.utils.PackageUtils
 
@@ -84,93 +74,110 @@ fun SettingsScreen(vm: SessionViewModel) {
     }
 
     Column(
-        Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)).background(FadePanel)
-            .verticalScroll(rememberScrollState()).padding(20.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 8.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("Settings", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Edition.values().forEach { e ->
-            val v = MinecraftLauncher.installedVersion(ctx, e)
-            Text("${e.label}: ${v ?: "not installed"}", color = if (v != null) Color.White else FadeDim)
-        }
-        if (vm.username != null) {
-            Text("Signed in as ${vm.username}", color = FadeAccent)
-            OutlinedButton(onClick = { vm.logout() }) { Text("Sign out") }
+        ScreenHeader("General", "Launcher, game and account preferences")
+
+        Label("Minecraft")
+        FadeGroup {
+            Edition.values().forEachIndexed { i, e ->
+                if (i > 0) FadeGroupDivider()
+                val v = MinecraftLauncher.installedVersion(ctx, e)
+                InfoRow(e.label, v ?: "Not installed", valueColor = if (v != null) Color.White else FadeMuted)
+            }
         }
 
-        SectionLabel("In-game menu button", Modifier.padding(top = 8.dp))
-        Text(
-            "A small F button inside the game to turn modules on and off while you play.",
-            color = FadeDim, fontSize = 13.sp
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Show when launching the game", fontSize = 14.sp, modifier = Modifier.weight(1f))
-            Switch(
-                checked = AppSettings.bubbleEnabled, onCheckedChange = { AppSettings.saveBubbleEnabled(it) },
-                colors = SwitchDefaults.colors(checkedTrackColor = FadeAccent, checkedThumbColor = FadeBg)
+        if (vm.username != null) {
+            Label("Account")
+            FadeGroup {
+                InfoRow("Signed in as", vm.username) { FadeGhostButton("Sign out", { vm.logout() }) }
+            }
+        }
+
+        Label("In-game menu")
+        FadeGroup {
+            InfoRow("Menu button", "A small F button in the game to toggle modules while you play") {
+                FadeSwitch(AppSettings.bubbleEnabled, { AppSettings.saveBubbleEnabled(it) })
+            }
+            FadeGroupDivider()
+            InfoRow("Display over other apps", if (overlayOk) null else "Needed to show the button") {
+                if (overlayOk) Text("Granted", color = FadeGreen, fontSize = 15.sp)
+                else FadeGhostButton("Grant", { BubbleService.requestPermission(ctx) })
+            }
+        }
+
+        Label("Minecraft folder")
+        FadeGroup {
+            InfoRow(
+                if (ContentAccess.treeUri != null) "Access granted" else "Not set",
+                if (ContentAccess.treeUri != null) "Used by the Content page" else "Needed to manage worlds, packs and screenshots"
+            ) {
+                if (ContentAccess.treeUri != null) {
+                    FadeGhostButton("Forget", { ContentAccess.clear(ctx) })
+                    Spacer(Modifier.width(8.dp))
+                }
+                FadeGhostButton(if (ContentAccess.treeUri == null) "Choose" else "Change", { folderPicker.launch(null) })
+            }
+        }
+
+        Label("CurseForge")
+        FadeGroup {
+            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                FadeField(keyText, { keyText = it.trim() }, "API key (free at console.curseforge.com)", Modifier.weight(1f))
+                FadeButton("Save", { AppSettings.saveCurseForgeKey(keyText) }, enabled = keyText != AppSettings.curseForgeKey)
+            }
+        }
+
+        Label("Client health")
+        FadeGroup {
+            InfoRow("Status") {
+                Tag(if (health.lowMemory) "Low memory" else "Healthy", if (health.lowMemory) FadeAmber else FadeGreen)
+            }
+            FadeGroupDivider()
+            InfoRow("Network", "${if (NetworkStatus.isOnline()) "Online" else "Offline"} · ${health.network}")
+            FadeGroupDivider()
+            InfoRow("Memory", "${health.memoryUsedMb} / ${health.memoryTotalMb} MB")
+            FadeGroupDivider()
+            InfoRow("Free storage", "${"%.1f".format(java.util.Locale.US, health.storageFreeGb)} GB")
+            FadeGroupDivider()
+            InfoRow("Android", health.android.toString())
+            FadeGroupDivider()
+            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FadeGhostButton("Refresh", { health = ClientHealthMonitor.snapshot(ctx) })
+                FadeGhostButton("Restore profile", { restoreBackup.launch(arrayOf("application/zip")) })
+                FadeButton("Back up profile", { createBackup.launch("fade_profile.zip") })
+            }
+        }
+
+        Label("Diagnostics")
+        FadeGroup {
+            if (crash != null) {
+                InfoRow("Crash log", "A crash log from the last run is available") {
+                    FadeGhostButton("Clear", { CrashReporter.clear(ctx); crash = null })
+                    Spacer(Modifier.width(8.dp))
+                    FadeButton("View", { showCrash = true })
+                }
+            } else {
+                InfoRow("Crash log", "No crashes recorded", valueColor = FadeDim)
+            }
+        }
+
+        Label("About")
+        FadeGroup {
+            InfoRow("Fade Client", PackageUtils.versionNameOf(ctx, ctx.packageName) ?: "—")
+            FadeGroupDivider()
+            Text(
+                "Instances, content, servers and mod catalog features are inspired by LeviLauncher " +
+                    "(LiteLDev/LeviLaunchroid, LGPL-3.0), re-implemented for Fade. Interface set in Inter (SIL OFL 1.1).",
+                color = FadeMuted, fontSize = 12.sp, lineHeight = 17.sp,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)
             )
         }
-        if (overlayOk) {
-            Text("Permission granted.", color = FadeDim, fontSize = 13.sp)
-        } else {
-            Text("Needs the \"Display over other apps\" permission.", color = FadeDim, fontSize = 13.sp)
-            FadeGhostButton("Grant permission", { BubbleService.requestPermission(ctx) })
-        }
-
-        SectionLabel("Minecraft folder", Modifier.padding(top = 8.dp))
-        Text(
-            if (ContentAccess.treeUri != null) "Access granted. Used by the Content tab." else "Not set. Needed to manage worlds, packs and screenshots.",
-            color = FadeDim, fontSize = 13.sp
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FadeGhostButton(if (ContentAccess.treeUri == null) "Choose folder" else "Change folder", { folderPicker.launch(null) })
-            if (ContentAccess.treeUri != null) FadeGhostButton("Forget", { ContentAccess.clear(ctx) })
-        }
-
-        SectionLabel("CurseForge", Modifier.padding(top = 8.dp))
-        Text("API key used by the Explore tab (free at console.curseforge.com).", color = FadeDim, fontSize = 13.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            FadeField(keyText, { keyText = it.trim() }, "API key", Modifier.weight(1f))
-            FadeButton("Save", { AppSettings.saveCurseForgeKey(keyText) }, enabled = keyText != AppSettings.curseForgeKey)
-        }
-
-        SectionLabel("Client health", Modifier.padding(top = 8.dp))
-        FadeCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(if (NetworkStatus.isOnline()) "Online" else "Offline", fontWeight = FontWeight.SemiBold)
-                    Text("${health.network} • ${health.memoryUsedMb}/${health.memoryTotalMb} MB RAM", color = FadeDim, fontSize = 12.sp)
-                    Text("${"%.1f".format(java.util.Locale.US, health.storageFreeGb)} GB free • Android ${health.android}", color = FadeDim, fontSize = 12.sp)
-                }
-                Tag(if (health.lowMemory) "Low memory" else "Healthy", if (health.lowMemory) Color(0xFFFFB4AB) else FadeAccent)
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FadeGhostButton("Refresh", { health = ClientHealthMonitor.snapshot(ctx) })
-                FadeButton("Backup", { createBackup.launch("fade_profile.zip") })
-                FadeGhostButton("Restore", { restoreBackup.launch(arrayOf("application/zip")) })
-            }
-        }
-
-        SectionLabel("Diagnostics", Modifier.padding(top = 8.dp))
-        if (crash != null) {
-            Text("A crash log from the last run is available.", color = FadeDim, fontSize = 13.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FadeGhostButton("View", { showCrash = true })
-                FadeGhostButton("Clear", { CrashReporter.clear(ctx); crash = null })
-            }
-        } else {
-            Text("No crashes recorded.", color = FadeDim, fontSize = 13.sp)
-        }
-
-        SectionLabel("About", Modifier.padding(top = 8.dp))
-        Text("Fade Client ${PackageUtils.versionNameOf(ctx, ctx.packageName) ?: ""}", color = Color.White, fontSize = 14.sp)
-        Text(
-            "Instances, content, servers and mod catalog features are inspired by LeviLauncher " +
-                "(LiteLDev/LeviLaunchroid, LGPL-3.0), re-implemented for Fade.",
-            color = FadeDim, fontSize = 12.sp
-        )
     }
 
     if (showCrash) crash?.let { text -> CrashDialog(text, onClose = { showCrash = false }) }
 }
+
+@Composable
+private fun Label(text: String) = SectionLabel(text, Modifier.padding(top = 10.dp))

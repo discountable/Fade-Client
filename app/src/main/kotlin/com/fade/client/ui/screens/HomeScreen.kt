@@ -2,275 +2,208 @@ package com.fade.client.ui.screens
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.EaseInOutSine
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.*
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fade.client.R
+import com.fade.client.core.game.GameCompat
 import com.fade.client.core.minecraft.Edition
 import com.fade.client.core.minecraft.MinecraftLauncher
 import com.fade.client.data.NewsFeed
-import com.fade.client.data.NewsRepository
-import com.fade.client.ui.components.NewsCard
+import com.fade.client.modules.manager.ModuleManager
+import com.fade.client.ui.SessionViewModel
+import com.fade.client.ui.components.*
+import com.fade.client.ui.navigation.Tab
 import com.fade.client.ui.theme.*
+import com.fade.client.utils.PackageUtils
+import com.fade.client.utils.StoreUtils
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlin.math.PI
-import kotlin.math.sin
-import kotlin.random.Random
 
 /** Long, soft deceleration (no overshoot). */
 private val Smooth = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
-private class Particle(val x: Float, val speed: Float, val offset: Float, val radius: Float)
-
-/** Smooth fade + slide-up entrance, staggered by [delayMs]. Transform only, so it never re-layouts. */
+/** Fade + short slide-up entrance, staggered by [delayMs]. Transform only, so it never re-layouts. */
 @Composable
 private fun Modifier.enter(delayMs: Int): Modifier {
     val p = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         delay(delayMs.toLong())
-        p.animateTo(1f, tween(700, easing = Smooth))
+        p.animateTo(1f, tween(520, easing = Smooth))
     }
     return graphicsLayer {
         alpha = p.value
-        translationY = (1f - p.value) * 24f
+        translationY = (1f - p.value) * 14f
     }
 }
 
+/** "Overview": launch card, game status, compatibility and what's new. */
 @Composable
-fun HomeScreen(username: String?) {
+fun HomeScreen(vm: SessionViewModel, onOpen: (Tab) -> Unit) {
     val ctx = LocalContext.current
     var edition by remember { mutableStateOf(Edition.Release) }
     val version = remember(edition) { MinecraftLauncher.installedVersion(ctx, edition) }
-    val news = remember { NewsFeed.items(ctx).take(2).ifEmpty { NewsRepository.latest } }
+    val compat = remember(edition, version) { GameCompat.status(ctx, edition.pkg, version) }
+    val lastWorking = remember(edition) { GameCompat.lastWorking(ctx, edition.pkg) }
+    val log = remember { NewsFeed.changelog(ctx) }
+    val appVersion = remember { PackageUtils.versionNameOf(ctx, ctx.packageName) }
+    val mods = ModuleManager.modules
+    val active = mods.count { it.enabled }
 
-    // The splash already played the big intro, so this one is short: just a soft reveal.
-    val bgIn = remember { Animatable(0f) }
-    val logoIn = remember { Animatable(0f) }
-    val buttonIn = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        launch { bgIn.animateTo(1f, tween(800, easing = Smooth)) }
-        launch { delay(100); logoIn.animateTo(1f, tween(900, easing = Smooth)) }
-        launch { delay(400); buttonIn.animateTo(1f, tween(900, easing = Smooth)) }
-    }
-
-    // Ambient loops: slow and sinusoidal.
-    val inf = rememberInfiniteTransition(label = "hero")
-    val drift by inf.animateFloat(
-        0f, 1f, infiniteRepeatable(tween(12000, easing = EaseInOutSine), RepeatMode.Reverse), label = "drift"
-    )
-    val phase by inf.animateFloat(
-        0f, (2 * PI).toFloat(), infiniteRepeatable(tween(10000, easing = LinearEasing)), label = "phase"
-    )
-    val rise by inf.animateFloat(
-        0f, 1f, infiniteRepeatable(tween(18000, easing = LinearEasing)), label = "rise"
-    )
-    val logoFloat by inf.animateFloat(
-        -6f, 6f, infiniteRepeatable(tween(3600, easing = EaseInOutSine), RepeatMode.Reverse), label = "float"
-    )
-    val logoGlow by inf.animateFloat(
-        0.18f, 0.42f, infiniteRepeatable(tween(3000, easing = EaseInOutSine), RepeatMode.Reverse), label = "glow"
-    )
-    val particles = remember {
-        List(8) {
-            Particle(
-                x = Random.nextFloat(),
-                speed = 0.5f + Random.nextFloat() * 0.8f,
-                offset = Random.nextFloat(),
-                radius = 1.5f + Random.nextFloat() * 2.5f
-            )
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(Modifier.enter(0)) {
+            ScreenHeader("Overview", vm.username?.let { "Welcome back, $it" })
         }
-    }
 
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            if (username != null) "Welcome back, $username" else "Welcome to Fade Client",
-            color = FadeDim, fontSize = 15.sp,
-            modifier = Modifier.enter(0)
+        // Launch
+        LaunchCard(
+            edition = edition,
+            version = version,
+            onEdition = { edition = it },
+            onLaunch = {
+                if (version != null) MinecraftLauncher.launch(ctx, edition) else StoreUtils.openStorePage(ctx, edition.pkg)
+            },
+            modifier = Modifier.enter(60)
         )
 
-        Box(
-            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(20.dp))
-                .background(Brush.verticalGradient(listOf(FadeHeroTop, FadeBg)))
-                .drawWithCache {
-                    // Gradients are created once per size; each frame they are only moved and faded.
-                    val r = size.minDimension * 0.9f
-                    val blob1 = Brush.radialGradient(
-                        listOf(FadeAccent.copy(alpha = 0.20f), Color.Transparent), Offset.Zero, r
-                    )
-                    val blob2 = Brush.radialGradient(
-                        listOf(Color(0xFF6C7BFF).copy(alpha = 0.16f), Color.Transparent), Offset.Zero, r * 0.8f
-                    )
-                    onDrawBehind {
-                        val bg = bgIn.value
-                        translate(size.width * (0.2f + 0.3f * drift), size.height * (0.35f + 0.12f * sin(phase))) {
-                            drawCircle(blob1, radius = r, center = Offset.Zero, alpha = bg)
-                        }
-                        translate(size.width * (0.85f - 0.3f * drift), size.height * (0.7f - 0.12f * sin(phase))) {
-                            drawCircle(blob2, radius = r * 0.8f, center = Offset.Zero, alpha = bg)
-                        }
-                        particles.forEach { p ->
-                            val t = (rise * p.speed + p.offset) % 1f
-                            drawCircle(
-                                FadeAccent, radius = p.radius * density, alpha = sin(PI.toFloat() * t) * 0.5f * bg,
-                                center = Offset(size.width * p.x + 12f * sin(phase + p.offset * 6f), size.height * (1f - t))
-                            )
-                        }
-                    }
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painterResource(R.drawable.fade_logo), null,
-                Modifier.align(Alignment.CenterStart).padding(start = 40.dp).size(110.dp)
-                    .drawWithCache {
-                        val glow = Brush.radialGradient(listOf(FadeAccent.copy(alpha = 0.6f), Color.Transparent))
-                        val rad = size.maxDimension * 0.95f
-                        onDrawBehind { drawCircle(glow, radius = rad, alpha = logoGlow * logoIn.value) }
-                    }
-                    .graphicsLayer {
-                        val appear = logoIn.value
-                        alpha = appear
-                        translationX = (1f - appear) * -60f
-                        translationY = logoFloat * density
-                        val s = 0.85f + 0.15f * appear
-                        scaleX = s; scaleY = s
-                    }
-            )
-
-            LaunchButton(
-                title = if (version != null) "Launch game" else "Install Minecraft",
-                subtitle = if (version != null) "${edition.label} $version with Fade Client" else "${edition.label} not found",
-                appear = { buttonIn.value },
-                onClick = { MinecraftLauncher.launch(ctx, edition) }
-            )
-        }
-
-        Row(Modifier.enter(500), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Edition.values().forEach { e ->
-                FilterChip(
-                    selected = e == edition, onClick = { edition = e },
-                    label = { Text(e.label) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = FadePanel2, selectedLabelColor = FadeAccent
-                    )
+        // Game
+        Column(Modifier.enter(120), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionLabel("Game", Modifier.padding(top = 8.dp), "Details") { onOpen(Tab.Instances) }
+            FadeGroup {
+                InfoRow(
+                    "Status",
+                    if (version != null) "Installed" else "Not installed",
+                    valueColor = if (version != null) FadeGreen else FadeRed
                 )
+                FadeGroupDivider()
+                InfoRow("Version", version ?: "—")
+                FadeGroupDivider()
+                InfoRow("Modules", "$active of ${mods.size} active", onClick = { onOpen(Tab.Modules) })
             }
         }
 
-        Text("News", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.enter(600))
-        Row(
-            Modifier.fillMaxWidth().height(96.dp).enter(700),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            news.forEach { NewsCard(it, Modifier.weight(1f)) }
+        // Compatibility
+        Column(Modifier.enter(180), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionLabel("Compatibility", Modifier.padding(top = 8.dp))
+            val (title, subtitle) = when (compat) {
+                GameCompat.Status.Verified -> "Works with Fade" to "Minecraft $version has started with Fade on this device"
+                GameCompat.Status.Untested -> "New version detected" to
+                    (if (lastWorking != null) "Last worked with $lastWorking · launch once to verify $version"
+                    else "Launch Minecraft $version once to verify it")
+                GameCompat.Status.NotInstalled -> "Minecraft not found" to "Install ${edition.label} to play with Fade"
+            }
+            LinkCard(title, subtitle, onClick = { onOpen(Tab.Instances) }) {
+                CompatMark(compat)
+            }
+        }
+
+        // What's new
+        if (log != null) {
+            Column(Modifier.enter(240), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionLabel("What's New", Modifier.padding(top = 8.dp), "All updates") { onOpen(Tab.UpdateLog) }
+                FadeCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            appVersion?.let { "v$it" } ?: log.headline,
+                            fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Tag("Latest")
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    log.sections.flatMap { it.items }.take(4).forEach { (text, _) -> Bullet(text) }
+                }
+            }
         }
     }
 }
 
-/** Launch button: soft entrance, slow breathing glow, occasional light sweep and smooth press feedback. */
 @Composable
-private fun LaunchButton(title: String, subtitle: String, appear: () -> Float, onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val pressScale by animateFloatAsState(
-        if (pressed) 0.95f else 1f,
-        spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow),
-        label = "press"
-    )
-
-    val inf = rememberInfiniteTransition(label = "btn")
-    val glow by inf.animateFloat(
-        0.25f, 0.6f, infiniteRepeatable(tween(2800, easing = EaseInOutSine), RepeatMode.Reverse), label = "btnGlow"
-    )
-    val breathe by inf.animateFloat(
-        0f, 1f, infiniteRepeatable(tween(2800, easing = EaseInOutSine), RepeatMode.Reverse), label = "breathe"
-    )
-    val shimmer by inf.animateFloat(
-        0f, 1f, infiniteRepeatable(tween(4200, easing = LinearEasing)), label = "shimmer"
-    )
-
-    val shape = RoundedCornerShape(16.dp)
-    Box(
-        Modifier
-            .graphicsLayer {
-                val a = appear()
-                alpha = a
-                val s = (0.9f + 0.1f * a) * pressScale * (1f + 0.02f * breathe * a)
-                scaleX = s; scaleY = s
-                translationY = (1f - a) * 36f
+private fun LaunchCard(
+    edition: Edition,
+    version: String?,
+    onEdition: (Edition) -> Unit,
+    onLaunch: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    FadeCard(modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(FadePanel2)
+                    .border(1.dp, FadeBorder, RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) { Image(painterResource(R.drawable.fade_logo), null, Modifier.size(32.dp)) }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (version != null) "${edition.label} $version" else edition.label,
+                    fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Color.White,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    if (version != null) "Ready to launch with Fade Client" else "Not installed on this device",
+                    color = FadeDim, fontSize = 13.sp, maxLines = 1
+                )
             }
-            .drawWithCache {
-                val brush = Brush.radialGradient(listOf(FadeAccent.copy(alpha = 0.7f), Color.Transparent))
-                val rad = size.maxDimension * 0.75f
-                onDrawBehind { drawCircle(brush, radius = rad, alpha = glow * appear()) }
-            }
-    ) {
-        Box(
-            Modifier
-                .clip(shape)
-                .background(Brush.horizontalGradient(listOf(FadeAccent, Color(0xFF8C93FF))))
-                .drawWithCache {
-                    // The light band is a cached gradient that is only translated across the button.
-                    val bandW = size.width * 0.35f
-                    val band = Brush.linearGradient(
-                        listOf(Color.Transparent, Color.White.copy(alpha = 0.3f), Color.Transparent),
-                        start = Offset.Zero, end = Offset(bandW, size.height * 0.4f)
-                    )
-                    val bandSize = Size(bandW, size.height)
-                    onDrawWithContent {
-                        drawContent()
-                        // The sweep takes ~2/3 of the cycle and then pauses.
-                        val sweep = (shimmer * 1.5f).coerceAtMost(1f)
-                        translate(left = -size.width * 0.5f + size.width * 2f * sweep) {
-                            drawRect(band, size = bandSize)
-                        }
-                    }
-                }
-                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-                .padding(horizontal = 52.dp, vertical = 14.dp)
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.PlayArrow, null, tint = FadeBg, modifier = Modifier.size(28.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(title, color = FadeBg, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                }
-                Text(subtitle, color = FadeBg.copy(alpha = 0.8f), fontSize = 12.sp)
-            }
+            Spacer(Modifier.width(12.dp))
+            FadeButton(
+                if (version != null) "Launch" else "Install", onLaunch,
+                icon = if (version != null) Icons.Rounded.PlayArrow else null
+            )
         }
+        Spacer(Modifier.height(14.dp))
+        ChipRow(Edition.values().map { it.label }, edition.label, { l -> onEdition(Edition.values().first { it.label == l }) })
+    }
+}
+
+/** Two-letter mark for the compatibility card, coloured by status. */
+@Composable
+private fun CompatMark(status: GameCompat.Status) {
+    val color = when (status) {
+        GameCompat.Status.Verified -> FadeGreen
+        GameCompat.Status.Untested -> FadeAmber
+        GameCompat.Status.NotInstalled -> FadeRed
+    }
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = color)) { append("m") }
+            withStyle(SpanStyle(color = Color.White)) { append("C") }
+        },
+        fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1).sp,
+        modifier = Modifier.width(48.dp)
+    )
+}
+
+@Composable
+private fun Bullet(text: String) {
+    Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.padding(top = 8.dp).size(4.dp).background(FadeMuted))
+        Spacer(Modifier.width(14.dp))
+        Text(text, color = Color(0xFFD4D4D8), fontSize = 15.sp, lineHeight = 21.sp)
     }
 }
